@@ -1,0 +1,24 @@
+[project]
+name = "infra-assist"
+version = "1.0.0"
+description = "MCP server that exposes an Azure AI Foundry Agent (RAG + vector index) as MCP tools in VS Code"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+dependencies = [
+    # MCP framework
+    "fastmcp>=2.0.0,<3.0.0",
+    # Azure AI Foundry agent SDK
+    "azure-ai-projects>=1.0.0",
+    # Azure authentication (DefaultAzureCredential → az login in dev)
+    "azure-identity>=1.15.0,<2.0.0",
+    # Env file support
+    "python-dotenv>=1.0.0,<2.0.0",
+]
+
+[project.scripts]
+infra-assist = "infra_assist.mcp_server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

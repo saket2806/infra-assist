@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "infra-assist": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "infra_assist"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
