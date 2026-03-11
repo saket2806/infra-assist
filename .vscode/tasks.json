@@ -1,0 +1,32 @@
+{
+  // VS Code task runner for infra-assist
+  //
+  // The "Setup: Install infra-assist" task runs automatically when the folder
+  // is opened (runOn: folderOpen).  No manual pip install needed.
+  //
+  // To trigger manually: F1 → "Tasks: Run Task" → "Setup: Install infra-assist"
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup: Install infra-assist",
+      "detail": "Installs the infra-assist package in editable mode (pip install -e .)",
+      "type": "shell",
+      "command": "pip install -e . -q",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "runOptions": {
+        // Runs once automatically every time this folder is opened in VS Code.
+        // After the first successful install subsequent opens finish in <1s.
+        "runOn": "folderOpen"
+      },
+      "presentation": {
+        "reveal": "silent",    // only surface the panel on failure
+        "panel": "shared",
+        "showReuseMessage": false,
+        "close": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

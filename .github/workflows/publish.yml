@@ -1,0 +1,56 @@
+# .github/workflows/publish.yml
+#
+# Publishes infra-assist to PyPI whenever a GitHub Release is created.
+#
+# Uses OIDC Trusted Publishing — no API tokens or secrets needed.
+#
+# ONE-TIME SETUP (do this once on PyPI):
+#   1. Go to https://pypi.org/manage/account/publishing/
+#   2. Add a new "Trusted Publisher" with:
+#        PyPI project name : infra-assist
+#        GitHub owner      : saket2806
+#        GitHub repo       : infra-assist
+#        Workflow filename : publish.yml
+#        Environment name  : pypi
+#   3. Create a GitHub Environment called "pypi" in this repo:
+#        Settings → Environments → New environment → name: pypi
+#
+# After that, every "Publish Release" on GitHub triggers this workflow
+# and pushes the new version to PyPI automatically.
+
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]   # triggers when you click "Publish Release" on GitHub
+
+permissions:
+  contents: read
+  id-token:  write       # required for OIDC trusted publishing
+
+jobs:
+  publish:
+    name: Build and publish to PyPI
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url:  https://pypi.org/project/infra-assist/
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: pip install hatch
+
+      - name: Build distribution packages
+        run: hatch build        # produces dist/*.whl and dist/*.tar.gz
+
+      - name: Publish to PyPI (OIDC – no token needed)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        # No username/password/token required — OIDC trusted publisher handles auth

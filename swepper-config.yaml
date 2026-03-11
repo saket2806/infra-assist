@@ -1,0 +1,179 @@
+################################################################################
+# swepper – config.yaml
+# Region  : eastus2
+# Layout  : AKS + ACR + LAW in one resource group
+#           AKV + DNS Zone in a separate resource group
+# Generated via infra-assist MCP server
+#
+# Replace every <REPLACE:…> value before running a real rollout.
+################################################################################
+
+################################################################################
+# Variables
+################################################################################
+
+variables:
+  project: swepper
+  env:     dev
+  region:  eastus2
+  prefix:  ${project}-${env}-${region}   # swepper-dev-eastus2
+
+  # Managed identity for the swepper pod
+  swepper_identity: ${prefix}-swepper-identity
+
+  # ACR – globally unique, lowercase alphanumeric, no dashes
+  acr_name: swepperdeveastus2acr         # swepper + dev + eastus2 + acr
+
+  # AKS
+  aks_name: ${prefix}-aks                # swepper-dev-eastus2-aks
+
+  # Log Analytics Workspace (referenced by AKS)
+  law_name: ${prefix}-law                # swepper-dev-eastus2-law
+
+  # AKV (in its own resource group)
+  akv_name: ${prefix}-kv                 # swepper-dev-eastus2-kv
+
+  # TLS cert stored in AKV
+  https_cert_name: ${prefix}-https-cert  # swepper-dev-eastus2-https-cert
+
+  # DNS zone for HTTPS ingress — replace with your real zone
+  dns_zones_name: swepper-dev.example.net    # <REPLACE: your DNS zone>
+
+################################################################################
+# Ev2 Deployment Metadata
+# Replace all <REPLACE:…> values before a real rollout.
+################################################################################
+
+ev2:
+  service_id:        "<REPLACE: YOUR-EV2-SERVICE-ID>"       # GUID
+  service_group:     "<REPLACE: e.g. Microsoft.YourOrg.Swepper.Dev>"
+  environment:       dev
+  display_name:      swepper-dev-AzureCloud-rollout
+  tenant_id:         "<REPLACE: YOUR-TENANT-ID>"            # GUID
+  subscription_key:  "<REPLACE: YOUR-SUBSCRIPTION-KEY>"
+  notification_email: "<REPLACE: your-team@example.com>"
+  version:           "$BUILD_BUILDNUMBER"                   # Required – do not change
+  cloud_name:        AzureCloud
+
+################################################################################
+# ARM Resource Groups
+#
+# Two separate groups:
+#   1. swepper-dev-eastus2-aks-rg  →  AKS + ACR + LAW  (compute layer)
+#   2. swepper-dev-eastus2-akv-rg  →  AKV + DNS Zone   (secrets layer)
+################################################################################
+
+arm:
+  groups:
+
+    # ── Group 1: Compute (AKS + ACR + LAW) ──────────────────────────────────
+    - name:     ${prefix}-aks-rg
+      location: $region
+
+      # Managed identity created in this RG; referenced by AKS services and AKV roles
+      identities:
+        - $swepper_identity
+
+      # Azure Container Registry
+      # Rule: must be declared here AND referenced in aks.acr to avoid ImagePullBackOff
+      acr:
+        - name: $acr_name
+
+      # Log Analytics Workspace
+      # Rule: must be declared here because aks.law references it
+      law:
+        - name: $law_name
+
+      # Azure Kubernetes Service
+      aks:
+        - name: $aks_name
+          tier:               Free    # Free (dev) | Standard | Premium (prod)
+          availability_zones: []      # Required: explicitly disable AZ for Free/dev tier
+          service_tag:        swepper # Required for network policy enforcement
+          acr:
+            - $acr_name               # Links AKS pull identity to this ACR
+          law: $law_name              # Enables diagnostic log forwarding to LAW
+          services:
+            - template: swepper-service-template
+              name: swepper
+
+    # ── Group 2: Secrets (AKV + DNS Zone) ───────────────────────────────────
+    - name:     ${prefix}-akv-rg
+      location: $region
+
+      # Azure Key Vault
+      akv:
+        - name: $akv_name
+          # TLS certificate issuer (OneCertV2 public CA)
+          issuers:
+            - name: PublicCA
+              provider: OneCertV2-PublicCA
+          # Auto-create the HTTPS cert if it does not already exist
+          certs:
+            - name: $https_cert_name
+              subject: CN=$dns_zones_name
+              issuer: PublicCA
+              dns_names:
+                - swepper.$dns_zones_name
+          # Role: swepper pod identity must have both roles to pull secrets & certs
+          role_assignments:
+            - identity: $swepper_identity
+              roles:
+                - Key Vault Secrets User
+                - Key Vault Certificate User
+
+      # DNS Zone
+      # Rule: must be declared (existing: true) when any service uses ingress hosts
+      dns_zones:
+        - name: $dns_zones_name
+          existing: true
+
+################################################################################
+# Templates
+# Reusable service definition referenced by aks.services above.
+################################################################################
+
+templates:
+  swepper-service-template:
+    identity: $swepper_identity
+    replicas: 1
+    image_tar: $SWEPPER_IMAGE_TAR_PATH      # e.g. swepperdeveastus2acr.azurecr.io/swepper:latest
+
+    # HTTPS ingress via the DNS zone declared in Group 2
+    # Rule: ingress defined here in template only – do not repeat in the service call block
+    ingress:
+      hosts:
+        - swepper.$dns_zones_name
+      types: [https]
+
+    # Environment variables injected into the container
+    env:
+      - name: ENVIRONMENT
+        value: $env
+      - name: REGION
+        value: $region
+
+    # Mount TLS cert from AKV into the pod filesystem
+    akv:
+      - name: $akv_name
+        path: /mnt/secrets
+        secrets:
+          - name: $https_cert_name
+            key:  key.pem
+            crt:  cert.pem
+
+    # Health probes
+    liveness_probe:
+      initial_delay_seconds: 30
+      period_seconds:        20
+      timeout_seconds:       10
+      failure_threshold:     3
+    readiness_probe:
+      initial_delay_seconds: 15
+      period_seconds:        10
+      timeout_seconds:       5
+      failure_threshold:     3
+
+    # Geneva logging/metrics – enable for ppe/prod
+    mdsd: false
+    mdm:  false

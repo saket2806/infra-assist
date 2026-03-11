@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "infra-assist",
   "title": "Infra-Assist",
-  "description": "Azure AI Foundry Agent (RAG + vector index) exposed as an MCP server for VS Code",
+  "description": "Direct repository reader – exposes Bicep, Helm, schema, and config.yaml examples from the local infra repo as MCP tools for VS Code",
   "version": "1.0.0",
   "packages": [
     {
@@ -11,7 +11,14 @@
       "version": "1.0.0",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "env": [
+        {
+          "name": "INFRA_REPO_PATH",
+          "description": "Absolute path to your local clone of the PTMS infrastructure repository (the folder containing arm/, helm/, model.py, and tests/). Example: C:\\repos\\PTMS-Infra\\PTMS-Common\\src\\Infra",
+          "required": true
+        }
+      ]
     }
   ]
 }

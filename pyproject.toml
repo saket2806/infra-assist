@@ -1,20 +1,37 @@
 [project]
 name = "infra-assist"
 version = "1.0.0"
-description = "MCP server that exposes an Azure AI Foundry Agent (RAG + vector index) as MCP tools in VS Code"
+description = "MCP server that reads a local Azure infrastructure repository (Bicep, Helm, config.yaml) and exposes it as tools for GitHub Copilot in VS Code"
+readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+authors = [
+    { name = "PTMS Infrastructure Team" },
+]
+keywords = ["mcp", "azure", "bicep", "infrastructure", "copilot", "github-copilot"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Code Generators",
+    "Topic :: System :: Systems Administration",
+]
 
 dependencies = [
     # MCP framework
     "fastmcp>=2.0.0,<3.0.0",
-    # Azure AI Foundry agent SDK
-    "azure-ai-projects>=1.0.0",
-    # Azure authentication (DefaultAzureCredential → az login in dev)
-    "azure-identity>=1.15.0,<2.0.0",
-    # Env file support
+    # Env file support (.env → INFRA_REPO_PATH)
     "python-dotenv>=1.0.0,<2.0.0",
 ]
+
+[project.urls]
+Homepage   = "https://github.com/saket2806/infra-assist"
+Repository = "https://github.com/saket2806/infra-assist"
+Issues     = "https://github.com/saket2806/infra-assist/issues"
 
 [project.scripts]
 infra-assist = "infra_assist.mcp_server:main"
