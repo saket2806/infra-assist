@@ -392,15 +392,18 @@ def main() -> None:
     """Start the MCP server (stdio transport – default for VS Code)."""
     missing = validate_config()
     if missing:
-        print(
-            f"[infra-assist] ERROR – {'; '.join(missing)}\n"
-            "Set INFRA_REPO_PATH in your .env file to the absolute path of the "
-            "infrastructure repository (e.g. C:\\repos\\PTMS-Infra\\PTMS-Common\\src\\Infra).",
-            file=sys.stderr,
+        # Log the warning but DO NOT exit — the server must stay alive so VS
+        # Code can connect to it.  Each tool returns a friendly error when
+        # INFRA_REPO_PATH is not yet configured.
+        logger.warning(
+            "infra-assist: repo path not configured. Tools will return setup "
+            "instructions until INFRA_REPO_PATH or INFRA_REPO_URL is set. "
+            "Details: %s",
+            "; ".join(missing),
         )
-        sys.exit(1)
+    else:
+        logger.warning("infra-assist MCP server starting. Repo: %s", INFRA_REPO_PATH)
 
-    logger.warning("infra-assist MCP server starting. Repo: %s", INFRA_REPO_PATH)
     mcp.run(transport="stdio")
 
 

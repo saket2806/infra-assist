@@ -1,36 +1,30 @@
 {
   // Infra-Assist MCP server – registered with GitHub Copilot in VS Code.
   //
-  // ONE-TIME SETUP FOR EACH DEVELOPER:
-  //   1. Clone this repo and open the folder in VS Code.
-  //   2. VS Code will auto-run "pip install -e ." (tasks.json, runOn: folderOpen).
-  //   3. When Copilot first uses the MCP server, VS Code will prompt for
-  //      INFRA_REPO_PATH — enter the path to your local PTMS-Infra clone once.
-  //      The value is remembered for the VS Code session.
+  // ONE-TIME SETUP — choose ONE of two options:
   //
-  // No .env file, no manual pip install, no path editing required.
+  //  Option A (remote URL — no local clone needed):
+  //    When prompted for "Infra repo source", enter the HTTPS clone URL,
+  //    e.g.  https://github.com/your-org/PTMS-Infra
+  //    The server shallow-clones the repo automatically on first use.
+  //    For private repos also set INFRA_REPO_TOKEN in your .env file.
+  //
+  //  Option B (local path — fastest, no network):
+  //    When prompted, enter the absolute path to your local clone,
+  //    e.g.  C:\repos\PTMS-Infra\PTMS-Common\src\Infra
+  //
   // To restart the server: F1 → "MCP: List Servers" → Restart
-
-  // VS Code will prompt the user for these values on first use and cache them.
-  "inputs": [
-    {
-      "id": "infraRepoPath",
-      "type": "promptString",
-      "description": "Absolute path to your local PTMS-Infra repo (the folder containing arm/, helm/, model.py, tests/). Example: C:\\repos\\PTMS-Infra\\PTMS-Common\\src\\Infra"
-    }
-  ],
 
   "servers": {
     "infra-assist": {
       "type": "stdio",
       "command": "python",
-      "args": [
-        "-m",
-        "infra_assist"
-      ],
+      "args": ["-m", "infra_assist"],
       "cwd": "${workspaceFolder}",
       "env": {
-        "INFRA_REPO_PATH": "${input:infraRepoPath}"
+        "INFRA_REPO_PATH":   "C:\\Users\\saketkumar\\source\\repos\\PTMS-Infra\\PTMS-Common\\src\\Infra",
+        "INFRA_REPO_URL":    "",
+        "INFRA_REPO_SUBDIR": ""
       }
     }
   }

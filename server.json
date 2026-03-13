@@ -14,9 +14,24 @@
       },
       "env": [
         {
+          "name": "INFRA_REPO_URL",
+          "description": "HTTPS or SSH git URL of the infrastructure repository. The server shallow-clones it automatically. Example: https://github.com/your-org/PTMS-Infra. Use INFRA_REPO_PATH instead if you have a local clone.",
+          "required": false
+        },
+        {
           "name": "INFRA_REPO_PATH",
-          "description": "Absolute path to your local clone of the PTMS infrastructure repository (the folder containing arm/, helm/, model.py, and tests/). Example: C:\\repos\\PTMS-Infra\\PTMS-Common\\src\\Infra",
-          "required": true
+          "description": "Absolute local path to the infrastructure repository (the folder containing arm/, helm/, model.py, tests/). Takes priority over INFRA_REPO_URL if the directory exists. Example: C:\\repos\\PTMS-Infra\\PTMS-Common\\src\\Infra",
+          "required": false
+        },
+        {
+          "name": "INFRA_REPO_SUBDIR",
+          "description": "Sub-directory inside the repo (after clone) that contains the infra files. Leave blank if files are at the repo root. Example: PTMS-Common/src/Infra",
+          "required": false
+        },
+        {
+          "name": "INFRA_REPO_TOKEN",
+          "description": "Personal Access Token for private repositories. Never embedded in the URL — passed securely via GIT_ASKPASS.",
+          "required": false
         }
       ]
     }
