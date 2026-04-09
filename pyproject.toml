@@ -7,13 +7,17 @@ license = { text = "MIT" }
 
 dependencies = [
     # MCP framework
-    "fastmcp>=2.0.0,<3.0.0",
+    "fastmcp>=2.14.5,<3.0.0",
     # Azure AI Foundry agent SDK
     "azure-ai-projects>=1.0.0",
     # Azure authentication (DefaultAzureCredential → az login in dev)
     "azure-identity>=1.15.0,<2.0.0",
     # Env file support
-    "python-dotenv>=1.0.0,<2.0.0",
+    "python-dotenv>=1.1.0,<2.0.0",
+    # rich >= 13.8.0 required by fastmcp (tracebacks_max_frames param)
+    "rich>=13.8.0",
+    # httpx >= 0.28.1 required by fastmcp
+    "httpx>=0.28.1",
 ]
 
 [project.scripts]

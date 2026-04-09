@@ -15,6 +15,7 @@ from .constants import (
     FOUNDRY_ENDPOINT,
     FOUNDRY_AGENT_ID,
     MAX_COMPLETION_TOKENS,
+    AZURE_TENANT_ID,
 )
 
 logger = logging.getLogger(__name__)
@@ -28,10 +29,24 @@ def _build_client() -> AIProjectClient:
       2. Workload identity (AKS)
       3. VS Code credential
       4. Azure CLI  ← most convenient during local dev (`az login`)
+
+    VisualStudioCodeCredential is excluded because it reads the VS Code
+    signed-in account (which may be a different tenant) and does not
+    reliably honour the tenant_id override.
+
+    SharedTokenCacheCredential is excluded to avoid stale cached tokens
+    from other signed-in accounts.
+
+    With these excluded, the chain falls through to AzureCliCredential,
+    which uses the account from `az login` (correct tenant in local dev).
     """
+    credential = DefaultAzureCredential(
+        exclude_visual_studio_code_credential=True,
+        exclude_shared_token_cache_credential=True,
+    )
     return AIProjectClient(
         endpoint=FOUNDRY_ENDPOINT,
-        credential=DefaultAzureCredential(),
+        credential=credential,
     )
 
 

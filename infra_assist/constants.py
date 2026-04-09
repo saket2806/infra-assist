@@ -19,6 +19,9 @@ FOUNDRY_ENDPOINT: str = os.getenv("AZURE_AI_PROJECT_ENDPOINT", "")
 # Agent ID from: AI Foundry Studio → Agents tab → your agent → ID
 FOUNDRY_AGENT_ID: str = os.getenv("AZURE_AI_AGENT_ID", "")
 
+# Azure tenant ID – forces DefaultAzureCredential to the correct tenant
+AZURE_TENANT_ID: str = os.getenv("AZURE_TENANT_ID", "")
+
 # ── Thread / Run settings ─────────────────────────────────────────
 # Max tokens the agent can use per response (0 = model default)
 MAX_COMPLETION_TOKENS: int     = int(os.getenv("INFRA_ASSIST_MAX_TOKENS", "0"))

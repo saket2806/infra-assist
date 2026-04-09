@@ -4,7 +4,13 @@
       "type": "stdio",
       "command": "python",
       "args": ["-m", "infra_assist"],
-      "cwd": "${workspaceFolder}"
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "AZURE_TENANT_ID": "f310a34e-1f27-413f-9a90-d39173e1e6b6"
+      },
+      "dev": {
+        "watch": "infra_assist/**/*.py"
+      }
     }
   }
 }
